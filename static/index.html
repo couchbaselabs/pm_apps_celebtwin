@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CelebLookalike - Find Your Celebrity Twin!</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Couchbase Color Palette */
+            --cb-white: #FFFFFF;
+            --cb-black: #000000;
+            --cb-grey: #E5E5E5;
+            --cb-red: #EC1218;
+            --cb-orange: #FC9C0C;
+            --cb-light-orange: #FFF0DB;
+            
+            /* Derived colors */
+            --bg-primary: var(--cb-white);
+            --bg-secondary: #F8F8F8;
+            --bg-card: var(--cb-white);
+            --text-primary: var(--cb-black);
+            --text-secondary: #555555;
+            --text-muted: #888888;
+            --border-color: var(--cb-grey);
+            --accent: var(--cb-red);
+            --accent-secondary: var(--cb-orange);
+            --highlight-bg: var(--cb-light-orange);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* Header bar */
+        .header-bar {
+            background: var(--cb-black);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--cb-white);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--cb-red);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .powered-by {
+            font-size: 0.8rem;
+            color: var(--cb-grey);
+        }
+
+        .powered-by span {
+            color: var(--cb-orange);
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Hero section */
+        .hero {
+            text-align: center;
+            padding: 3rem 0;
+            background: linear-gradient(180deg, var(--cb-light-orange) 0%, var(--cb-white) 100%);
+            border-radius: 20px;
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--cb-black);
+            margin-bottom: 0.5rem;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+        }
+
+        /* Upload section */
+        .upload-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 2rem 0;
+        }
+
+        .upload-zone {
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 1;
+            border: 3px dashed var(--cb-grey);
+            border-radius: 20px;
+            background: var(--bg-secondary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--cb-orange);
+            background: var(--cb-light-orange);
+        }
+
+        .upload-zone.dragover {
+            border-color: var(--cb-red);
+            background: var(--cb-light-orange);
+        }
+
+        .upload-zone.has-image {
+            border-style: solid;
+            border-color: var(--cb-orange);
+        }
+
+        .upload-icon {
+            width: 60px;
+            height: 60px;
+            margin-bottom: 1rem;
+            color: var(--cb-orange);
+        }
+
+        .upload-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .upload-hint {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .preview-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 17px;
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        /* Gender filter */
+        .gender-filter {
+            display: flex;
+            gap: 0.5rem;
+            background: var(--bg-secondary);
+            padding: 0.5rem;
+            border-radius: 30px;
+        }
+
+        .gender-btn {
+            padding: 0.6rem 1.2rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            background: transparent;
+            color: var(--text-secondary);
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .gender-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .gender-btn.active {
+            background: var(--cb-black);
+            color: var(--cb-white);
+        }
+
+        /* Analyze button */
+        .analyze-btn {
+            padding: 1rem 2.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            background: var(--cb-red);
+            color: var(--cb-white);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .analyze-btn:hover {
+            background: #d10f14;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(236, 18, 24, 0.3);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Loading state */
+        .loading {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .loading.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--cb-grey);
+            border-top-color: var(--cb-red);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Results section */
+        .results-section {
+            display: none;
+            margin-top: 3rem;
+        }
+
+        .results-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .results-title {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .results-subtitle {
+            color: var(--text-muted);
+        }
+
+        /* Comparison layout - 4 equal cards in a row */
+        .comparison-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            padding: 2rem;
+        }
+
+        /* Photo card - shared style for your photo and matches */
+        .photo-card {
+            text-align: center;
+            background: var(--cb-white);
+            border-radius: 16px;
+            padding: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .photo-card.your-photo {
+            border: 3px solid var(--cb-orange);
+            background: var(--cb-light-orange);
+        }
+
+        .photo-card.match-card:first-of-type {
+            border: 3px solid var(--cb-red);
+        }
+
+        .photo-label {
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .photo-card.your-photo .photo-label {
+            color: var(--cb-orange);
+        }
+
+        .photo-card.match-card .photo-label {
+            color: var(--cb-red);
+        }
+
+        .photo-image {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+
+        .photo-card.your-photo .photo-image {
+            border: 3px solid var(--cb-orange);
+        }
+
+        /* Match info below image */
+        .match-details {
+            text-align: center;
+        }
+
+        .match-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+            line-height: 1.3;
+        }
+
+        .match-id {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .gender-badge {
+            display: inline-block;
+            padding: 0.15rem 0.4rem;
+            font-size: 0.55rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            border-radius: 8px;
+            margin-left: 0.3rem;
+            vertical-align: middle;
+        }
+
+        .gender-badge.male {
+            background: #E3F2FD;
+            color: #1976D2;
+        }
+
+        .gender-badge.female {
+            background: #FCE4EC;
+            color: #C2185B;
+        }
+
+        .match-score {
+            display: inline-block;
+            background: var(--cb-red);
+            color: var(--cb-white);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            position: relative;
+            cursor: help;
+        }
+
+        .match-score:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .tooltip {
+            visibility: hidden;
+            opacity: 0;
+            position: absolute;
+            bottom: 130%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--cb-black);
+            color: var(--cb-white);
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 400;
+            font-family: 'Inter', sans-serif;
+            width: 220px;
+            text-align: center;
+            line-height: 1.4;
+            z-index: 100;
+            transition: opacity 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 8px solid transparent;
+            border-top-color: var(--cb-black);
+        }
+
+        .your-photo-text {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        /* Error state */
+        .error-message {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+            background: #FEE2E2;
+            border: 1px solid var(--cb-red);
+            border-radius: 16px;
+            margin-top: 2rem;
+        }
+
+        .error-message.active {
+            display: block;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .error-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .error-text {
+            color: var(--cb-red);
+            font-weight: 500;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+            border-top: 1px solid var(--cb-grey);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        footer span {
+            color: var(--cb-orange);
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 1000px) {
+            .comparison-container {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+            
+            .upload-zone {
+                max-width: 300px;
+            }
+            
+            .comparison-container {
+                grid-template-columns: 1fr;
+                max-width: 300px;
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header-bar">
+        <div class="logo">
+            <div class="logo-icon">🌟</div>
+            CelebLookalike
+        </div>
+        <div class="powered-by">Powered by <span>Couchbase</span> Vector Search</div>
+    </div>
+    
+    <div class="container">
+        <div class="hero">
+            <h1>Which Bollywood Celebrity Do You Look Like?</h1>
+            <p>Upload your photo and discover your Bollywood doppelgänger</p>
+        </div>
+        
+        <main>
+            <section class="upload-section">
+                <div class="upload-zone" id="upload-zone">
+                    <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 16V4m0 0l-4 4m4-4l4 4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M20 16v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <p class="upload-text">Drop your photo here</p>
+                    <p class="upload-hint">or click to browse</p>
+                </div>
+                <input type="file" id="file-input" accept="image/*">
+                
+                <div class="gender-filter">
+                    <button class="gender-btn active" data-gender="">All</button>
+                    <button class="gender-btn" data-gender="male">👨 Male</button>
+                    <button class="gender-btn" data-gender="female">👩 Female</button>
+                </div>
+                
+                <button class="analyze-btn" id="analyze-btn" disabled>
+                    Find My Match
+                </button>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p class="loading-text">Analyzing your features...</p>
+                </div>
+            </section>
+            
+            <div class="error-message" id="error-message">
+                <div class="error-icon">😕</div>
+                <p class="error-text" id="error-text">Something went wrong</p>
+            </div>
+            
+            <section class="results-section" id="results-section">
+                <div class="results-header">
+                    <h2 class="results-title">Your Celebrity Matches</h2>
+                    <p class="results-subtitle">Based on facial feature analysis</p>
+                </div>
+                
+                <div class="comparison-container" id="comparison-container">
+                    <!-- Your photo and match cards will be inserted here -->
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            <p>Powered by InsightFace & <span>Couchbase</span> Vector Search</p>
+            <p style="margin-top: 0.5rem;">Using Bollywood Celebrity Faces dataset • 12K+ embeddings</p>
+        </footer>
+    </div>
+    
+    <script>
+        // DOM elements
+        const uploadZone = document.getElementById('upload-zone');
+        const fileInput = document.getElementById('file-input');
+        const analyzeBtn = document.getElementById('analyze-btn');
+        const loading = document.getElementById('loading');
+        const errorMessage = document.getElementById('error-message');
+        const errorText = document.getElementById('error-text');
+        const resultsSection = document.getElementById('results-section');
+        const comparisonContainer = document.getElementById('comparison-container');
+        
+        let selectedFile = null;
+        let selectedGender = '';
+        let uploadedImageData = null;
+        
+        // Gender filter buttons
+        const genderBtns = document.querySelectorAll('.gender-btn');
+        genderBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                genderBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedGender = btn.dataset.gender;
+            });
+        });
+        
+        // Upload zone interactions
+        uploadZone.addEventListener('click', () => fileInput.click());
+        
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+        
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+        
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].type.startsWith('image/')) {
+                handleFile(files[0]);
+            }
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+        
+        function handleFile(file) {
+            selectedFile = file;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                uploadedImageData = e.target.result;
+                uploadZone.innerHTML = `<img src="${e.target.result}" class="preview-image" alt="Your photo">`;
+                uploadZone.classList.add('has-image');
+            };
+            reader.readAsDataURL(file);
+            
+            analyzeBtn.disabled = false;
+            resultsSection.classList.remove('active');
+            errorMessage.classList.remove('active');
+        }
+        
+        // Analyze button
+        analyzeBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+            
+            analyzeBtn.style.display = 'none';
+            loading.classList.add('active');
+            errorMessage.classList.remove('active');
+            resultsSection.classList.remove('active');
+            
+            try {
+                const formData = new FormData();
+                formData.append('file', selectedFile);
+                
+                const genderParam = selectedGender ? `&gender=${selectedGender}` : '';
+                const response = await fetch(`/api/find-lookalike?top_k=3${genderParam}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success && data.matches.length > 0) {
+                    displayResults(data);
+                } else {
+                    showError(data.error || 'No matches found. Try a clearer photo with a visible face.');
+                }
+            } catch (err) {
+                showError('Failed to connect to the server. Make sure the API is running.');
+                console.error(err);
+            } finally {
+                loading.classList.remove('active');
+                analyzeBtn.style.display = 'block';
+            }
+        });
+        
+        function displayResults(data) {
+            // Build the comparison grid: Your photo + 3 matches
+            let html = `
+                <div class="photo-card your-photo">
+                    <p class="photo-label">Your Photo</p>
+                    <img src="${uploadedImageData}" class="photo-image" alt="Your photo">
+                    <p class="your-photo-text">Uploaded image</p>
+                </div>
+            `;
+            
+            // Add match cards
+            html += data.matches.map((match, index) => `
+                <div class="photo-card match-card" style="animation-delay: ${index * 0.1}s">
+                    <p class="photo-label">#${index + 1} Match</p>
+                    <img src="/api/celebrity-image/${match.filename}" 
+                         class="photo-image" 
+                         alt="${match.celebrity_name}"
+                         onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect fill=%22%23E5E5E5%22 width=%22100%22 height=%22100%22/><text x=%2250%22 y=%2250%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%23888%22 font-size=%2230%22>?</text></svg>'">
+                    <div class="match-details">
+                        <div class="match-name">
+                            ${match.celebrity_name}
+                            ${match.gender && match.gender !== 'unknown' ? `<span class="gender-badge ${match.gender}">${match.gender}</span>` : ''}
+                        </div>
+                        <div class="match-id">ID: ${match.celebrity_id}</div>
+                        <div class="match-score">
+                            ${match.similarity_percent}%
+                            <span class="tooltip">Cosine similarity score between your facial features and this celebrity's face embedding. Higher % = closer match!</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            comparisonContainer.innerHTML = html;
+            resultsSection.classList.add('active');
+            
+            setTimeout(() => {
+                resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 300);
+        }
+        
+        function showError(message) {
+            errorText.textContent = message;
+            errorMessage.classList.add('active');
+        }
+    </script>
+</body>
+</html>

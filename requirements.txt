@@ -1,0 +1,23 @@
+# Core ML dependencies
+insightface==0.7.3
+onnxruntime>=1.17.0
+numpy>=1.24.0,<2.0.0
+opencv-python>=4.8.0
+Pillow>=10.0.0
+
+# Couchbase
+couchbase>=4.1.0
+
+# Web framework
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+python-multipart>=0.0.6
+
+# Dataset download and processing
+requests>=2.31.0
+tqdm>=4.66.0
+pandas>=2.0.0
+
+# Utilities
+python-dotenv>=1.0.0
+
